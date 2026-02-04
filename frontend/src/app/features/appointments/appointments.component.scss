@@ -1,0 +1,685 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6fb;
+  width: 100%;
+}
+
+.content {
+  padding: 28px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.filters input,
+.filters select {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.select-input {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: #ffffff;
+}
+
+.select-input select {
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+}
+
+
+.appointment-grid {
+  display: flex;
+  gap: 16px;
+}
+
+.list {
+  flex: 2;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #eef1f6;
+}
+
+.detail {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid #eef1f6;
+}
+
+.table-head,
+.row {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  align-items: center;
+}
+
+.table-head {
+  background: #f7fafc;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.row {
+  border-top: 1px solid #eef1f6;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.row:hover {
+  background: #fafbfd;
+}
+
+.row.active {
+  background: #eef1ff;
+}
+
+.row.empty {
+  cursor: default;
+  color: #94a3b8;
+}
+
+.col {
+  flex: 1;
+}
+
+.col.name {
+  flex: 1.5;
+}
+
+.col.doc {
+  flex: 1.5;
+}
+
+.col.time {
+  flex: 1.2;
+}
+
+.col.status {
+  flex: 0.8;
+}
+
+.col.action {
+  flex: 0.9;
+  text-align: right;
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.notes {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes textarea {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.prescriptions {
+  margin-top: 16px;
+  border-top: 1px solid #eef1f6;
+  padding-top: 12px;
+}
+
+.prescriptions h4 {
+  margin: 0 0 8px;
+}
+
+.meds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.med {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.med small {
+  color: #64748b;
+}
+
+.medication-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.medication-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #ffffff;
+  position: relative;
+}
+
+.medication-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.medication-grid input {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+@media (max-width: 980px) {
+  .medication-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .medication-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tab-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: #151db3;
+  color: #ffffff;
+  border-color: #151db3;
+}
+
+.rx-image img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.rx-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  background: #f8fafc;
+  border: 1px solid #eef1f6;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.summary-card.full {
+  grid-column: span 2;
+}
+
+.summary-card .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.summary-card .value {
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.rx-section h5 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #1d2fb8;
+}
+
+.med-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.med-name {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.med-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.med-notes {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.rx-image-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.rx-image-card .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.rx-image-card img {
+  width: 180px;
+  height: 180px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+}
+
+.prescription-upload {
+  border: 1px dashed #cbd5f5;
+  border-radius: 16px;
+  padding: 16px;
+  background: #f8f9ff;
+  cursor: pointer;
+  position: relative;
+}
+
+.prescription-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.prescription-upload .drop-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  flex-direction: column;
+  gap: 6px;
+  color: #64748b;
+  text-align: center;
+}
+
+.prescription-upload img {
+  width: 140px;
+  height: 140px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+}
+
+.secondary-btn {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+
+.secondary-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.secondary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-btn {
+  flex: 1;
+  min-width: 100px;
+}
+
+.status-btn.loading {
+  background: #eef1ff;
+  border-color: #c7d2fe;
+  color: #151db3;
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Spinning animation for loader icon */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+  font-size: 16px;
+  height: 16px;
+  width: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal {
+  width: min(60vw, 900px);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.field input.invalid {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.searchable-select {
+  position: relative;
+}
+
+.searchable-select input {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  font-size: 14px;
+}
+
+.searchable-select .options {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  max-height: 180px;
+  overflow: auto;
+  z-index: 5;
+}
+
+.searchable-select .options button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s ease;
+}
+
+.searchable-select .options button:hover {
+  background: #f3f4f6;
+}
+
+.searchable-select .options .empty-option {
+  padding: 10px 12px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 6px;
+  color: #151db3;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inline-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inline-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.error-text {
+       color: #b91c1c !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+.pill-actions {
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pill-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: #eef2ff;
+  color: #151db3;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.pill-btn:hover {
+  background: #e0e7ff;
+}
+
+.pill-btn.primary {
+  background: #151db3;
+  color: #ffffff;
+}
+
+.pill-btn.primary:hover {
+  background: #0f0fa0;
+}
+
+.primary-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: #151db3;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover {
+  background: #0f0fa0;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 980px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  app-sidebar {
+    display: none;
+  }
+
+  .appointment-grid {
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .status-btn {
+    width: 100%;
+  }
+}

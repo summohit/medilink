@@ -1,0 +1,46 @@
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <span class="logo-shield"></span>
+      <span class="brand-name">MediLink</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a
+      *ngFor="let item of menu"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      class="nav-item"
+    >
+      <mat-icon class="icon">{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+      <span *ngIf="item.badge" class="badge">{{ item.badge }}</span>
+    </a>
+  </nav>
+
+  <div class="section-title">Account</div>
+  <nav class="nav">
+    <a
+      *ngFor="let item of account"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      class="nav-item"
+      [class.danger]="item.danger"
+    >
+      <mat-icon class="icon">{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="hotline">
+    <div class="hotline-card">
+      <div class="hotline-icon"><mat-icon>phone_in_talk</mat-icon></div>
+      <div>
+        <p>Emergency Hotlines:</p>
+        <span>+234 92 928 2891</span>
+        <span>+234 80 621 2098</span>
+      </div>
+    </div>
+  </div>
+</aside>

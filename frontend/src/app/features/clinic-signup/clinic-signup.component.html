@@ -1,0 +1,69 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-shield"></div>
+      <span class="brand">MediLink</span>
+    </div>
+
+    <h1>Create Clinic Account</h1>
+    <p class="subtext">Set up your clinic and start adding doctors.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field">
+        <span>Clinic Name</span>
+        <input type="text" formControlName="clinicName" placeholder="Rural Health Clinic" />
+        <span class="error" *ngIf="form.get('clinicName')?.touched && form.get('clinicName')?.hasError('required')">
+          Clinic name is required.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="admin@clinic.com" />
+        <span class="error" *ngIf="form.get('email')?.touched && form.get('email')?.hasError('email')">
+          Enter a valid email.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Phone</span>
+        <input type="tel" formControlName="phone" placeholder="+91 90000 00000" />
+        <span class="error" *ngIf="form.get('phone')?.touched && form.get('phone')?.hasError('required')">
+          Phone number is required.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <div class="input-wrap">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••"
+          />
+          <button type="button" class="icon-btn" (click)="togglePassword()">
+            <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        <span class="strength">Strength: {{ strengthLabel }}</span>
+        <span class="error" *ngIf="form.get('password')?.touched && form.get('password')?.hasError('required')">
+          Password is required.
+        </span>
+        <span class="error" *ngIf="form.get('password')?.touched && form.get('password')?.hasError('minlength')">
+          Password must be at least 8 characters.
+        </span>
+      </label>
+
+      <label class="checkbox">
+        <input type="checkbox" required />
+        <span>I accept the Terms & Conditions</span>
+      </label>
+
+      <button class="primary-btn" type="submit" [disabled]="submitting">
+        {{ submitting ? 'Creating...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <p class="footer-text">Already have an account? <a class="link" routerLink="/login">Login</a></p>
+  </div>
+</section>

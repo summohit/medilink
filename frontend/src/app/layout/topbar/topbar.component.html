@@ -1,0 +1,86 @@
+<header class="topbar">
+  <div class="search">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input type="text" placeholder="Search pathology results" />
+  </div>
+
+  <div class="right">
+    <div class="icon-circle"><mat-icon>notifications</mat-icon></div>
+    <button class="icon-circle" type="button" (click)="openPasswordModal()">
+      <mat-icon>key</mat-icon>
+    </button>
+    <div class="profile">
+      <div class="avatar">
+        <img *ngIf="user?.avatarUrl" [src]="user?.avatarUrl" alt="Avatar" />
+      </div>
+      <div>
+        <strong>{{ user?.firstName || user?.name || 'User' }}</strong>
+        <span>{{ (user?.role || 'clinic_admin').replace('_', ' ') }}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="modal-backdrop password-modal" *ngIf="showPasswordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Change Password</h3>
+      <button class="icon-btn" type="button" (click)="closePasswordModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <form [formGroup]="passwordForm" class="modal-body">
+      <label class="field">
+        <span>Current Password</span>
+        <div class="input-wrap">
+          <input [type]="showCurrentPassword ? 'text' : 'password'" formControlName="currentPassword" />
+          <button class="icon-btn" type="button" (click)="showCurrentPassword = !showCurrentPassword">
+            <mat-icon>{{ showCurrentPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        <span class="error-text" *ngIf="passwordForm.get('currentPassword')?.touched && passwordForm.get('currentPassword')?.hasError('required')">
+          Current password is required.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>New Password</span>
+        <div class="input-wrap">
+          <input [type]="showNewPassword ? 'text' : 'password'" formControlName="newPassword" />
+          <button class="icon-btn" type="button" (click)="showNewPassword = !showNewPassword">
+            <mat-icon>{{ showNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        <span class="error-text" *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('required')">
+          New password is required.
+        </span>
+        <span class="error-text" *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('minlength')">
+          Password must be at least 8 characters.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Confirm Password</span>
+        <div class="input-wrap">
+          <input [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+          <button class="icon-btn" type="button" (click)="showConfirmPassword = !showConfirmPassword">
+            <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        <span class="error-text" *ngIf="passwordForm.get('confirmPassword')?.touched && passwordForm.get('confirmPassword')?.hasError('required')">
+          Confirm password is required.
+        </span>
+      </label>
+
+      <div class="status error" *ngIf="passwordError">{{ passwordError }}</div>
+      <div class="status success" *ngIf="passwordSuccess">{{ passwordSuccess }}</div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn" type="button" (click)="closePasswordModal()">Cancel</button>
+        <button class="primary-btn" type="button" (click)="updatePassword()" [disabled]="passwordSubmitting">
+          {{ passwordSubmitting ? 'Updating...' : 'Update Password' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

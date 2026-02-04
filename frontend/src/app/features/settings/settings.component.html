@@ -1,0 +1,137 @@
+<section class="layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <app-topbar class="f-width" ></app-topbar>
+
+    <div class="page-title">
+      <h2>Settings</h2>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Account Details</h3>
+      </div>
+
+      <div class="form-grid" [formGroup]="form">
+        <div class="avatar">
+          <label class="avatar-circle">
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+            <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" />
+            <span *ngIf="!avatarUrl">Click to change photo</span>
+          </label>
+          <p class="upload-note" *ngIf="uploading">Uploading...</p>
+        </div>
+
+        <div class="fields">
+          <label class="field">
+            <span>First Name</span>
+            <input type="text" formControlName="firstName" />
+            <span class="error" *ngIf="form.get('firstName')?.touched && form.get('firstName')?.hasError('required')">
+              First name is required.
+            </span>
+            <span class="error" *ngIf="form.get('firstName')?.touched && form.get('firstName')?.hasError('minNonSpace')">
+              First name must be at least 3 letters.
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Last Name</span>
+            <input type="text" formControlName="lastName" />
+            <span class="error" *ngIf="form.get('lastName')?.touched && form.get('lastName')?.hasError('required')">
+              Last name is required.
+            </span>
+            <span class="error" *ngIf="form.get('lastName')?.touched && form.get('lastName')?.hasError('minNonSpace')">
+              Last name must be at least 3 letters.
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" formControlName="email" />
+            <span class="error" *ngIf="form.get('email')?.touched && form.get('email')?.hasError('required')">
+              Email is required.
+            </span>
+            <span class="error" *ngIf="form.get('email')?.touched && form.get('email')?.hasError('email')">
+              Enter a valid email.
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Phone</span>
+            <input type="tel" formControlName="phoneNumber" inputmode="numeric" (input)="onPhoneInput($event)" />
+            <span class="error" *ngIf="form.get('phoneNumber')?.touched && form.get('phoneNumber')?.hasError('required')">
+              Phone is required.
+            </span>
+            <span class="error" *ngIf="form.get('phoneNumber')?.touched && form.get('phoneNumber')?.hasError('pattern')">
+              Enter a valid phone number.
+            </span>
+          </label>
+
+          <button class="primary-btn" (click)="save()" [disabled]="submitting">
+            {{ submitting ? 'Saving...' : 'Save New Changes' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Security</h3>
+      </div>
+
+      <div class="form-grid" [formGroup]="passwordForm">
+        <div class="fields full-width">
+          <label class="field">
+            <span>Current Password</span>
+            <div class="input-wrap">
+              <input [type]="showCurrentPassword ? 'text' : 'password'" formControlName="currentPassword" />
+              <button class="icon-btn" type="button" (click)="showCurrentPassword = !showCurrentPassword">
+                <mat-icon>{{ showCurrentPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+            <span class="error-text" *ngIf="passwordForm.get('currentPassword')?.touched && passwordForm.get('currentPassword')?.hasError('required')">
+              Current password is required.
+            </span>
+          </label>
+
+          <label class="field">
+            <span>New Password</span>
+            <div class="input-wrap">
+              <input [type]="showNewPassword ? 'text' : 'password'" formControlName="newPassword" />
+              <button class="icon-btn" type="button" (click)="showNewPassword = !showNewPassword">
+                <mat-icon>{{ showNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+            <span class="error-text" *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('required')">
+              New password is required.
+            </span>
+            <span class="error-text" *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('minlength')">
+              Password must be at least 8 characters.
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Confirm Password</span>
+            <div class="input-wrap">
+              <input [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+              <button class="icon-btn" type="button" (click)="showConfirmPassword = !showConfirmPassword">
+                <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+            <span class="error-text" *ngIf="passwordForm.get('confirmPassword')?.touched && passwordForm.get('confirmPassword')?.hasError('required')">
+              Confirm password is required.
+            </span>
+          </label>
+
+          <div class="status error" *ngIf="passwordError">{{ passwordError }}</div>
+          <div class="status success" *ngIf="passwordSuccess">{{ passwordSuccess }}</div>
+
+          <button class="primary-btn" (click)="updatePassword()" [disabled]="passwordSubmitting">
+            {{ passwordSubmitting ? 'Updating...' : 'Update Password' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>

@@ -1,0 +1,153 @@
+<section class="layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <app-topbar class="f-width" ></app-topbar>
+
+    <div class="welcome">
+      <h2>Welcome {{ userName }},</h2>
+      <p>Manage your doctors here.</p>
+    </div>
+
+    <section class="doctor-section">
+      <div class="section-header">
+        <h3>Doctors</h3>
+        <button class="primary-btn" (click)="openModal()">
+          <mat-icon>add</mat-icon>
+          Add Doctor
+        </button>
+      </div>
+
+      <div class="filters">
+        <label>
+          Search
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by name, phone, email" />
+        </label>
+        <label>
+          Status
+          <div class="select-input">
+            <select [(ngModel)]="statusFilter">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </label>
+        <label>
+          Specialization
+          <div class="select-input">
+            <select [(ngModel)]="specFilter">
+              <option value="all">All</option>
+              <option *ngFor="let s of specOptions" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+        </label>
+        <label>
+          Qualification
+          <div class="select-input">
+            <select [(ngModel)]="qualFilter">
+              <option value="all">All</option>
+              <option *ngFor="let q of qualOptions" [value]="q">{{ q }}</option>
+            </select>
+          </div>
+        </label>
+        <button class="secondary-btn clear-btn" type="button" (click)="resetFilters()">Clear</button>
+      </div>
+
+      <div class="doctor-table">
+        <div class="table-head">
+          <span class="col name">Doctor</span>
+          <span class="col qual">Qualification</span>
+          <span class="col spec">Specializations</span>
+          <span class="col lang">Languages</span>
+          <span class="col status">Status</span>
+          <span class="col fee">Fee</span>
+        </div>
+         <div class="table-row empty" *ngIf="loading">
+          <span>Loading doctors...</span>
+        </div>
+
+        <div class="table-row empty" *ngIf="!loading && loadError">
+          <span>{{ loadError }}</span>
+        </div>
+
+        <div class="table-row empty" *ngIf="!loading && !loadError && doctors.length === 0">
+          <span>No doctors yet. Add your first doctor.</span>
+        </div>
+        <div class="table-row empty" *ngIf="!loading && !loadError && doctors.length > 0 && filteredDoctorsList.length === 0">
+          <span>No matching doctors.</span>
+        </div>
+
+        <!-- Added (click) handler to close menu when clicking on row -->
+        <div class="table-row" 
+             *ngFor="let doc of filteredDoctorsList; let i = index" 
+             [class.active]="i === 2"
+             (click)="closeMenuOnRowClick()">
+          <div class="doctor-cell col name">
+            <div class="avatar">
+              <img *ngIf="doc.user?.avatarUrl" [src]="doc.user?.avatarUrl" alt="Doctor" />
+            </div>
+            <div>
+              <strong>{{ doc.user?.name || 'Doctor' }}</strong>
+              <small>{{ doc.registrationNumber }}</small>
+            </div>
+          </div>
+          <span class="col qual">{{ doc.qualifications?.[0] || '—' }}</span>
+          <span class="col spec">{{ doc.specializations?.join(', ') || '—' }}</span>
+          <span class="col lang">{{ doc.languages?.join(', ') || '—' }}</span>
+          <span class="col status">
+            <span class="status-badge" [class.inactive]="doc.isActive === false">
+              {{ doc.isActive === false ? 'Inactive' : 'Active' }}
+            </span>
+          </span>
+          <span class="col fee">₹{{ doc.consultationFee || 0 }}</span>
+          <div class="menu-wrap">
+            <button class="menu-btn" (click)="toggleMenu(i, $event)" type="button">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <div class="menu" *ngIf="openMenuIndex === i">
+              <button type="button" (click)="editDoctor(doc, $event)">Edit</button>
+              <button type="button" (click)="toggleDoctorActive(doc, $event)" [disabled]="togglingDoctorId === doc.user?._id">
+                <span *ngIf="togglingDoctorId !== doc.user?._id">
+                  {{ doc.isActive === false ? 'Activate' : 'Deactivate' }}
+                </span>
+                <span *ngIf="togglingDoctorId === doc.user?._id">Updating...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</section>
+
+<app-doctor-modal
+  *ngIf="showModal"
+  [form]="form"
+  [avatarUrl]="avatarUrl"
+  [availability]="availability"
+  [specOptions]="specOptions"
+  [langOptions]="langOptions"
+  [qualOptions]="qualOptions"
+  [selectedSpecs]="selectedSpecs"
+  [selectedLangs]="selectedLangs"
+  [selectedQuals]="selectedQuals"
+  [step]="modalStep"
+  [specError]="specError"
+  [qualError]="qualError"
+  [availabilityError]="availabilityError"
+  [submitAttempted]="submitAttempted"
+  [uploading]="uploading"
+  [submitting]="submitting"
+  [showPassword]="showPassword"
+  [requirePassword]="!editingDoctorId"
+  [title]="editingDoctorId ? 'Edit Doctor' : 'Add Doctor'"
+  (close)="closeModal()"
+  (save)="saveDoctor()"
+  (imageSelected)="onDoctorImageSelected($event)"
+  (phoneInput)="onPhoneInput($event)"
+  (toggleSpec)="toggleSpec($event)"
+  (toggleLang)="toggleLang($event)"
+  (toggleQual)="toggleQual($event)"
+  (togglePassword)="showPassword = !showPassword"
+></app-doctor-modal>

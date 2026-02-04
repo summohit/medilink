@@ -1,0 +1,140 @@
+<section class="layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <app-topbar></app-topbar>
+
+    <div class="header">
+      <div>
+        <h2>Doctor Profile</h2>
+        <p>Update your professional details.</p>
+      </div>
+      <button class="primary-btn" (click)="saveProfile()" [disabled]="saving">
+        {{ saving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+    <div class="status success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="status error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <form [formGroup]="form" class="profile-form">
+    <div class="card">
+      <h3>Basic Details</h3>
+      <div class="row">
+        <div class="field full">
+          <span>Profile Image</span>
+          <label class="dropzone">
+            <input type="file" accept="image/*" (change)="onDoctorImageSelected($event)" />
+            <div class="drop-content">
+              <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Preview" />
+              <div *ngIf="!avatarUrl">
+                <strong>Drag & drop</strong> or click to upload
+              </div>
+              <small *ngIf="uploading">Uploading...</small>
+            </div>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Name <em class="req">*</em></span>
+          <input type="text" formControlName="name" [class.invalid]="submitAttempted && form.controls['name'].invalid" />
+          <span class="error-text" *ngIf="submitAttempted && form.controls['name'].hasError('required')">Name is required.</span>
+          <span class="error-text" *ngIf="submitAttempted && form.controls['name'].hasError('minNonSpace')">Enter at least 3 letters.</span>
+        </label>
+
+        <label class="field">
+          <span>Phone <em class="req">*</em></span>
+          <input type="tel" formControlName="phoneNumber" (input)="onPhoneInput($event)" [class.invalid]="submitAttempted && form.controls['phoneNumber'].invalid" />
+          <span class="error-text" *ngIf="submitAttempted && form.controls['phoneNumber'].hasError('required')">Phone is required.</span>
+          <span class="error-text" *ngIf="submitAttempted && form.controls['phoneNumber'].hasError('pattern')">Enter a valid phone number.</span>
+        </label>
+
+        <label class="field">
+          <span>Email <em class="req">*</em></span>
+          <input type="email" formControlName="email" [class.invalid]="submitAttempted && form.controls['email'].invalid" />
+          <span class="error-text" *ngIf="submitAttempted && form.controls['email'].hasError('required')">Email is required.</span>
+          <span class="error-text" *ngIf="submitAttempted && form.controls['email'].hasError('email')">Enter a valid email.</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Credentials</h3>
+      <div class="row">
+        <label class="field">
+          <span>Registration Number <em class="req">*</em></span>
+          <input type="text" formControlName="registrationNumber" [class.invalid]="submitAttempted && form.controls['registrationNumber'].invalid" />
+          <span class="error-text" *ngIf="submitAttempted && form.controls['registrationNumber'].hasError('required')">Registration number is required.</span>
+        </label>
+        <label class="field">
+          <span>Consultation Fee <em class="req">*</em></span>
+          <input type="number" formControlName="consultationFee" [class.invalid]="submitAttempted && form.controls['consultationFee'].invalid" />
+          <span class="error-text" *ngIf="submitAttempted && form.controls['consultationFee'].hasError('required')">Consultation fee is required.</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Expertise</h3>
+      <div class="row">
+        <div class="field">
+          <span>Qualifications <em class="req">*</em></span>
+          <input type="text" [(ngModel)]="qualQuery" [ngModelOptions]="{standalone: true}" placeholder="Search qualifications" />
+          <div class="multi-list" [class.invalid-box]="submitAttempted && selectedQuals.length === 0">
+            <label *ngFor="let q of filteredQuals()">
+              <input type="checkbox" [checked]="selectedQuals.includes(q)" (change)="toggleQual(q)" />
+              <span>{{ q }}</span>
+            </label>
+          </div>
+          <span class="error-text" *ngIf="submitAttempted && selectedQuals.length === 0">Select at least one qualification.</span>
+        </div>
+
+        <div class="field">
+          <span>Specializations <em class="req">*</em></span>
+          <input type="text" [(ngModel)]="specQuery" [ngModelOptions]="{standalone: true}" placeholder="Search specializations" />
+          <div class="multi-list" [class.invalid-box]="submitAttempted && selectedSpecs.length === 0">
+            <label *ngFor="let s of filteredSpecs()">
+              <input type="checkbox" [checked]="selectedSpecs.includes(s)" (change)="toggleSpec(s)" />
+              <span>{{ s }}</span>
+            </label>
+          </div>
+          <span class="error-text" *ngIf="submitAttempted && selectedSpecs.length === 0">Select at least one specialization.</span>
+        </div>
+
+        <div class="field">
+          <span>Languages</span>
+          <input type="text" [(ngModel)]="langQuery" [ngModelOptions]="{standalone: true}" placeholder="Search languages" />
+          <div class="multi-list">
+            <label *ngFor="let s of filteredLangs()">
+              <input type="checkbox" [checked]="selectedLangs.includes(s)" (change)="toggleLang(s)" />
+              <span>{{ s }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Availability & About</h3>
+      <div class="row">
+        <div class="field full">
+          <span>Available Slots <em class="req">*</em></span>
+          <div class="slots" [class.invalid-box]="submitAttempted && availabilityMissing">
+            <div class="slot" *ngFor="let a of availability">
+              <span>{{ a.day }}</span>
+              <input type="time" [(ngModel)]="a.start" [ngModelOptions]="{standalone: true}" />
+              <input type="time" [(ngModel)]="a.end" [ngModelOptions]="{standalone: true}" />
+            </div>
+          </div>
+          <span class="error-text" *ngIf="submitAttempted && availabilityMissing">Add at least one slot.</span>
+        </div>
+
+        <label class="field full">
+          <span>About</span>
+          <textarea rows="4" formControlName="about"></textarea>
+        </label>
+      </div>
+    </div>
+
+    </form>
+  </main>
+</section>

@@ -1,0 +1,16 @@
+{
+  "name": "telemedicine-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Telemedicine MVP monorepo (Angular + Express + MongoDB)",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm start -w frontend",
+    "dev:all": "npm run dev:backend & npm run dev:frontend",
+    "lint": "npm run lint -w backend || true"
+  }
+}

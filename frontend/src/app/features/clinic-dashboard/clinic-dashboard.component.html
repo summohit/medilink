@@ -1,0 +1,56 @@
+<section class="dashboard">
+  <header class="topbar">
+    <div>
+      <h1>{{ clinic.name }}</h1>
+      <p>{{ clinic.location }} · {{ clinic.phone }}</p>
+    </div>
+    <button class="ghost-btn">Add Doctor</button>
+  </header>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span>Doctors</span>
+      <strong>{{ doctors.length }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Appointments Today</span>
+      <strong>{{ appointments.length }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Active Staff</span>
+      <strong>5</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Doctors</h2>
+      <button class="link-btn">Manage</button>
+    </div>
+    <div class="list">
+      <div class="list-row" *ngFor="let doctor of doctors">
+        <div>
+          <h3>{{ doctor.name }}</h3>
+          <p>{{ doctor.specialization }}</p>
+        </div>
+        <span class="status">{{ doctor.status }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Appointments</h2>
+      <button class="link-btn">View All</button>
+    </div>
+    <div class="list">
+      <div class="list-row" *ngFor="let appointment of appointments">
+        <div>
+          <h3>{{ appointment.patient }}</h3>
+          <p>{{ appointment.time }} · {{ appointment.doctor }}</p>
+        </div>
+        <span class="badge">{{ appointment.status }}</span>
+      </div>
+    </div>
+  </div>
+</section>

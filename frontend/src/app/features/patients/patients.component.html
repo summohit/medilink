@@ -1,0 +1,154 @@
+<div class="layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="content">
+    <app-topbar  ></app-topbar>
+
+    <div class="header">
+      <h1>Patients</h1>
+      <button class="primary-btn" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        Add Patient
+      </button>
+    </div>
+
+    <div class="filters">
+      <label>
+        Search
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Search by name, phone, or email"
+        />
+      </label>
+      <label>
+        Status
+        <div class="select-input">
+          <select [(ngModel)]="statusFilter">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </label>
+      <button class="secondary-btn clear-btn" type="button" (click)="resetFilters()">Clear</button>
+    </div>
+
+    <div class="list">
+      <div class="table-head">
+        <div class="col name">Name</div>
+        <div class="col">Phone</div>
+        <div class="col">Email</div>
+        <div class="col status">Status</div>
+      </div>
+
+      <div *ngIf="loading" class="row empty">
+        <span>Loading...</span>
+      </div>
+
+      <div *ngIf="!loading && patients.length === 0" class="row empty">
+        <span>No patients found</span>
+      </div>
+
+      <div *ngIf="!loading && patients.length > 0 && filteredPatientsList.length === 0" class="row empty">
+        <span>No matching patients</span>
+      </div>
+
+      <div *ngFor="let patient of filteredPatientsList; let i = index" class="row">
+        <div class="col name">{{ patient.name }}</div>
+        <div class="col">{{ patient.phoneNumber }}</div>
+        <div class="col">{{ patient.email || '—' }}</div>
+        <div class="col status">
+          <span class="status-badge" [class.inactive]="patient.isActive === false">
+            {{ patient.isActive === false ? 'Inactive' : 'Active' }}
+          </span>
+        </div>
+        <div class="menu-wrap">
+          <button class="menu-btn" (click)="toggleMenu(i)" type="button">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <div class="menu" *ngIf="openMenuIndex === i">
+            <button type="button" (click)="editPatient(patient)">Edit</button>
+            <button type="button" (click)="togglePatientActive(patient)">
+              <span *ngIf="togglingId !== patient._id">{{ patient.isActive === false ? 'Activate' : 'Deactivate' }}</span>
+              <span *ngIf="togglingId === patient._id">Updating...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Patient Modal -->
+  <div *ngIf="showCreate" class="modal-backdrop" (click)="closeCreate()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Patient</h2>
+        <button class="btn-close" (click)="closeCreate()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="form" class="modal-body">
+        <!-- Name Field -->
+        <div class="form-group">
+          <label class="form-label">
+            Name
+            <span class="required-asterisk">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-input"
+            [class.error]="isFieldInvalid('name')"
+            formControlName="name"
+            placeholder="Patient name"
+          />
+          <span *ngIf="isFieldInvalid('name')" class="error-message">
+            {{ getFieldError('name') }}
+          </span>
+        </div>
+
+        <!-- Phone Number Field -->
+        <div class="form-group">
+          <label class="form-label">
+            Phone Number
+            <span class="required-asterisk">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-input"
+            [class.error]="isFieldInvalid('phoneNumber')"
+            formControlName="phoneNumber"
+            placeholder="Phone number (7-15 digits)"
+            (input)="onPhoneInput($event)"
+          />
+          <span *ngIf="isFieldInvalid('phoneNumber')" class="error-message">
+            {{ getFieldError('phoneNumber') }}
+          </span>
+        </div>
+
+        <!-- Email Field -->
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-input"
+            [class.error]="isFieldInvalid('email')"
+            formControlName="email"
+            placeholder="patient@example.com"
+          />
+          <span *ngIf="isFieldInvalid('email')" class="error-message">
+            {{ getFieldError('email') }}
+          </span>
+        </div>
+      </form>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeCreate()">Cancel</button>
+        <button class="btn btn-primary" (click)="createPatient()" [disabled]="saving">
+          {{ saving ? 'Saving...' : (editingPatientId ? 'Save Changes' : 'Create Patient') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

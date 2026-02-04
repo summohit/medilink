@@ -1,0 +1,48 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-shield"></div>
+      <span class="brand">MediLink</span>
+    </div>
+
+    <h1>Welcome Back</h1>
+    <p class="subtext">Login using your email or phone number.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field">
+        <span>Email or Phone</span>
+        <input type="text" formControlName="identifier" placeholder="admin@clinic.com" />
+        <span class="error" *ngIf="form.get('identifier')?.touched && form.get('identifier')?.hasError('required')">
+          Email or phone is required.
+        </span>
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <div class="input-wrap">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••"
+          />
+          <button type="button" class="icon-btn" (click)="togglePassword()">
+            <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+        <span class="strength">Strength: {{ strengthLabel }}</span>
+        <span class="error" *ngIf="form.get('password')?.touched && form.get('password')?.hasError('required')">
+          Password is required.
+        </span>
+        <span class="error" *ngIf="form.get('password')?.touched && form.get('password')?.hasError('minlength')">
+          Password must be at least 8 characters.
+        </span>
+      </label>
+
+      <button class="primary-btn" type="submit" [disabled]="submitting">
+        {{ submitting ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+
+    <p class="footer-text">New clinic? <a class="link" routerLink="/register">Create an account</a></p>
+  </div>
+</section>

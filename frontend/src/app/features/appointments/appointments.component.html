@@ -1,0 +1,416 @@
+<section class="layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <app-topbar></app-topbar>
+
+    <div class="header">
+      <div>
+        <h2>Appointments</h2>
+        <p>Manage and track patient appointments.</p>
+      </div>
+      <button class="primary-btn" (click)="openCreate()">
+        <mat-icon>add</mat-icon>
+        Create Appointment
+      </button>
+    </div>
+
+    <div class="filters">
+      <label>
+        Search
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search patient or doctor" />
+      </label>
+      <label>
+        Status
+        <div class="select-input">
+          <select [(ngModel)]="filters.status" (change)="loadAppointments()">
+            <option value="all">All</option>
+            <option value="booked">Booked</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="no_show">No-show</option>
+          </select>
+        </div>
+      </label>
+      <label>
+        From
+        <input type="date" [(ngModel)]="filters.from" (change)="loadAppointments()" />
+      </label>
+      <label>
+        To
+        <input type="date" [(ngModel)]="filters.to" (change)="loadAppointments()" />
+      </label>
+  
+      <button class="secondary-btn clear-btn" type="button" (click)="resetFilters()">Clear</button>
+    </div>
+
+    <div class="appointment-grid">
+      <div class="list">
+        <div class="table-head">
+          <span class="col name">Patient</span>
+          <span class="col doc">Doctor</span>
+          <span class="col time">Time</span>
+          <span class="col status">Status</span>
+          <span class="col action">Notes</span>
+        </div>
+
+        <div class="row empty" *ngIf="loading">Loading...</div>
+        <div class="row empty" *ngIf="!loading && appointments.length === 0">No appointments.</div>
+        <div class="row empty" *ngIf="!loading && appointments.length > 0 && filteredAppointments.length === 0">
+          No matching appointments.
+        </div>
+
+        <div
+          class="row"
+          *ngFor="let appt of filteredAppointments"
+          [class.active]="selected?._id === appt._id"
+          (click)="selectAppointment(appt)"
+        >
+          <span class="col name">{{ appt.patient?.name || 'Patient' }}</span>
+          <span class="col doc">{{ appt.doctor?.name || 'Doctor' }}</span>
+          <span class="col time">{{ appt.scheduledTime | date:'MMM d, h:mm a' }}</span>
+          <span class="col status">
+            <span 
+              class="status-badge" 
+              [style.background-color]="getStatusColor(appt.status)"
+              [style.color]="getStatusTextColor(appt.status)"
+            >
+              {{ appt.status }}
+            </span>
+          </span>
+          <span class="col action">
+            <button class="secondary-btn" type="button" (click)="openNotesModal('notes', appt); $event.stopPropagation()">
+              View Notes
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <div class="detail" *ngIf="selected">
+        <h3>Appointment Detail</h3>
+        <p><strong>Patient:</strong> {{ selected.patient?.name || 'Patient' }}</p>
+        <p><strong>Phone:</strong> {{ selected.patient?.phoneNumber || '—' }}</p>
+        <p><strong>Doctor:</strong> {{ selected.doctor?.name || 'Doctor' }}</p>
+        <p><strong>Time:</strong> {{ selected.scheduledTime | date:'fullDate' }} {{ selected.scheduledTime | date:'shortTime' }}</p>
+        <p><strong>Mode:</strong> {{ selected.mode }}</p>
+        <p><strong>Status:</strong> {{ selected.status }}</p>
+
+        <div class="actions">
+          <button 
+            class="secondary-btn status-btn" 
+            (click)="updateStatus('confirmed')"
+            [disabled]="updatingAppointmentId !== null"
+            [class.loading]="isStatusLoading('confirmed')"
+          >
+            <span *ngIf="!isStatusLoading('confirmed')">Confirm</span>
+            <span *ngIf="isStatusLoading('confirmed')" class="btn-content">
+              <mat-icon class="spin-icon">hourglass_empty</mat-icon>
+              Confirming...
+            </span>
+          </button>
+          <button 
+            class="secondary-btn status-btn" 
+            (click)="updateStatus('completed')"
+            [disabled]="updatingAppointmentId !== null"
+            [class.loading]="isStatusLoading('completed')"
+          >
+            <span *ngIf="!isStatusLoading('completed')">Complete</span>
+            <span *ngIf="isStatusLoading('completed')" class="btn-content">
+              <mat-icon class="spin-icon">hourglass_empty</mat-icon>
+              Completing...
+            </span>
+          </button>
+          <button 
+            class="secondary-btn status-btn" 
+            (click)="updateStatus('cancelled')"
+            [disabled]="updatingAppointmentId !== null"
+            [class.loading]="isStatusLoading('cancelled')"
+          >
+            <span *ngIf="!isStatusLoading('cancelled')">Cancel</span>
+            <span *ngIf="isStatusLoading('cancelled')" class="btn-content">
+              <mat-icon class="spin-icon">hourglass_empty</mat-icon>
+              Cancelling...
+            </span>
+          </button>
+          <button 
+            class="secondary-btn status-btn" 
+            (click)="updateStatus('no_show')"
+            [disabled]="updatingAppointmentId !== null"
+            [class.loading]="isStatusLoading('no_show')"
+          >
+            <span *ngIf="!isStatusLoading('no_show')">No-show</span>
+            <span *ngIf="isStatusLoading('no_show')" class="btn-content">
+              <mat-icon class="spin-icon">hourglass_empty</mat-icon>
+              Marking...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div class="modal-backdrop" *ngIf="showCreate">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Create Appointment</h3>
+      <button class="icon-btn" (click)="closeCreate()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <form [formGroup]="createForm" (ngSubmit)="createAppointment()" class="modal-body">
+      <div class="field">
+        <span>Patient</span>
+        <div class="searchable-select">
+          <input
+            type="text"
+            [(ngModel)]="patientQuery"
+            [ngModelOptions]="{standalone: true}"
+            placeholder="Search patient"
+            (focus)="onPatientFocus()"
+            (blur)="onPatientBlur()"
+            [class.invalid]="createAttempted && createForm.controls['patientId'].invalid"
+          />
+          <div class="options" *ngIf="showPatientDropdown">
+            <button type="button" *ngFor="let p of filteredPatients()" (click)="selectPatient(p)">
+              {{ p.name }} ({{ p.phoneNumber }})
+            </button>
+            <div class="empty-option" *ngIf="filteredPatients().length === 0">
+              No patients found
+            </div>
+          </div>
+        </div>
+        <span class="error-text" *ngIf="createAttempted && createForm.controls['patientId'].invalid">Patient is required.</span>
+        <button class="link-btn" type="button" (click)="togglePatientCreate()">
+          {{ showPatientCreate ? 'Hide new patient' : 'Add new patient' }}
+        </button>
+      </div>
+
+      <div class="inline-card" *ngIf="showPatientCreate" [formGroup]="patientForm">
+        <div class="inline-title">New Patient</div>
+        <label class="field">
+          <span>Name <em class="req">*</em></span>
+          <input type="text" formControlName="name" [class.invalid]="patientForm.controls['name'].touched && patientForm.controls['name'].invalid" />
+          <span class="error-text" *ngIf="patientForm.controls['name'].touched && patientForm.controls['name'].hasError('required')">Name is required.</span>
+        </label>
+        <label class="field">
+          <span>Phone <em class="req">*</em></span>
+          <input type="text" formControlName="phoneNumber" (input)="onPatientPhoneInput($event)" [class.invalid]="patientForm.controls['phoneNumber'].touched && patientForm.controls['phoneNumber'].invalid" />
+          <span class="error-text" *ngIf="patientForm.controls['phoneNumber'].touched && patientForm.controls['phoneNumber'].hasError('required')">Phone is required.</span>
+          <span class="error-text" *ngIf="patientForm.controls['phoneNumber'].touched && patientForm.controls['phoneNumber'].hasError('pattern')">Phone format is invalid.</span>
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" [class.invalid]="patientForm.controls['email'].touched && patientForm.controls['email'].invalid" />
+          <span class="error-text" *ngIf="patientForm.controls['email'].touched && patientForm.controls['email'].hasError('email')">Email format is invalid.</span>
+        </label>
+        <div class="inline-actions">
+          <button class="pill-btn" type="button" (click)="togglePatientCreate()">Cancel</button>
+          <button class="pill-btn primary" type="button" (click)="createPatientInline()" [disabled]="creatingPatient">
+            {{ creatingPatient ? 'Saving...' : 'Save Patient' }}
+          </button>
+        </div>
+        <div class="error-text" *ngIf="patientCreateError">{{ patientCreateError }}</div>
+      </div>
+
+      <label class="field">
+        <span>Doctor</span>
+        <ng-container *ngIf="isDoctor; else adminDoctorSelect">
+          <input type="text" [value]="doctorLabel || 'You'" disabled />
+        </ng-container>
+        <ng-template #adminDoctorSelect>
+          <div class="select-input">
+            <select formControlName="doctorId" [class.invalid]="createAttempted && createForm.controls['doctorId'].invalid">
+              <option value="" disabled>Select doctor</option>
+              <option *ngFor="let d of doctors" [value]="d.user?._id">{{ d.user?.name }}</option>
+            </select>
+          </div>
+          <span class="error-text" *ngIf="createAttempted && createForm.controls['doctorId'].invalid">Doctor is required.</span>
+        </ng-template>
+      </label>
+
+      <label class="field">
+        <span>Date</span>
+        <input type="date" formControlName="date" [class.invalid]="createAttempted && createForm.controls['date'].invalid" />
+        <span class="error-text" *ngIf="createAttempted && createForm.controls['date'].invalid">Date is required.</span>
+      </label>
+
+      <label class="field">
+        <span>Time</span>
+        <input type="time" formControlName="time" [class.invalid]="createAttempted && createForm.controls['time'].invalid" />
+        <span class="error-text" *ngIf="createAttempted && createForm.controls['time'].invalid">Time is required.</span>
+      </label>
+
+      <label class="field">
+        <span>Mode</span>
+        <div class="select-input">
+          <select formControlName="mode">
+            <option value="video">Video</option>
+            <option value="in_clinic">In-clinic</option>
+          </select>
+        </div>
+      </label>
+
+      <div class="modal-actions pill-actions">
+        <button class="pill-btn" type="button" (click)="closeCreate()">Cancel</button>
+        <button class="pill-btn primary" type="submit" [disabled]="creatingAppointment">
+          {{ creatingAppointment ? 'Creating...' : 'Create' }}
+        </button>
+      </div>
+      <div class="error-text" *ngIf="createError">{{ createError }}</div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showNotesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Appointment Details</h3>
+      <button class="icon-btn" type="button" (click)="closeNotesModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" [class.active]="modalTab === 'notes'" (click)="modalTab = 'notes'" type="button">Notes</button>
+      <button class="tab" [class.active]="modalTab === 'prescription'" (click)="modalTab = 'prescription'" type="button">Prescription</button>
+      <button class="secondary-btn" type="button" *ngIf="isDoctor && !editMode" (click)="enableEdit()">Edit</button>
+    </div>
+
+    <div class="modal-body">
+      <div *ngIf="modalTab === 'notes'">
+        <div *ngIf="!editMode">
+          <p>{{ selected?.doctorNotes || 'No notes added.' }}</p>
+        </div>
+        <div *ngIf="editMode">
+          <label class="field">
+            <span>Doctor Notes</span>
+            <textarea rows="4" [(ngModel)]="selected.doctorNotes" placeholder="Add clinical notes"></textarea>
+          </label>
+          <div class="modal-actions">
+            <button class="secondary-btn" type="button" (click)="closeNotesModal()">Cancel</button>
+            <button class="primary-btn" type="button" (click)="saveNotes()" [disabled]="notesSaving">
+              {{ notesSaving ? 'Saving...' : 'Save Notes' }}
+            </button>
+          </div>
+          <div class="status success" *ngIf="notesMessage && notesMessage === 'Notes saved.'">{{ notesMessage }}</div>
+          <div class="status error" *ngIf="notesMessage && notesMessage !== 'Notes saved.'">{{ notesMessage }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="modalTab === 'prescription'">
+        <div *ngIf="prescriptionLoading">Loading prescription...</div>
+        <div class="error-text" *ngIf="prescriptionError">{{ prescriptionError }}</div>
+
+        <div *ngIf="!editMode">
+          <div *ngIf="prescription; else noRx">
+            <div class="rx-summary">
+              <div class="summary-card">
+                <div class="label">Diagnosis</div>
+                <div class="value">{{ prescription.diagnosis || '—' }}</div>
+              </div>
+              <div class="summary-card">
+                <div class="label">Follow-up</div>
+                <div class="value">{{ prescription.followUpInDays ? (prescription.followUpInDays + ' days') : '—' }}</div>
+              </div>
+              <div class="summary-card full">
+                <div class="label">Notes</div>
+                <div class="value">{{ prescription.notes || '—' }}</div>
+              </div>
+            </div>
+
+            <div class="rx-section">
+              <h5>Medications</h5>
+              <div class="med-card" *ngFor="let m of prescription.medications">
+                <div class="med-name">{{ m.name }}</div>
+                <div class="med-meta">
+                  <span><strong>Strength:</strong> {{ m.strength || '-' }}</span>
+                  <span><strong>Dosage:</strong> {{ m.dosage || '-' }}</span>
+                  <span><strong>Duration:</strong> {{ m.duration || '-' }}</span>
+                </div>
+                <div class="med-notes">{{ m.instructions || '—' }}</div>
+              </div>
+            </div>
+
+            <div class="rx-image-card" *ngIf="prescription.imageUrl">
+              <div class="label">Prescription Image</div>
+              <img [src]="prescription.imageUrl" alt="Prescription image" />
+            </div>
+          </div>
+          <ng-template #noRx>
+            <p>No prescription added yet.</p>
+          </ng-template>
+        </div>
+
+        <div *ngIf="editMode">
+          <div class="field">
+            <span>Diagnosis <em class="req">*</em></span>
+            <input type="text" [(ngModel)]="diagnosis" [class.invalid]="prescriptionAttempted && !diagnosis?.trim()" />
+            <span class="error-text" *ngIf="prescriptionAttempted && !diagnosis?.trim()">Diagnosis is required.</span>
+          </div>
+          <div class="field">
+            <span>Notes</span>
+            <textarea rows="3" [(ngModel)]="prescriptionNotes"></textarea>
+          </div>
+          <div class="field">
+            <span>Follow-up (days) <em class="req">*</em></span>
+            <input type="number" [(ngModel)]="followUpInDays" [class.invalid]="prescriptionAttempted && (followUpInDays === null || followUpInDays === undefined)" />
+            <span class="error-text" *ngIf="prescriptionAttempted && (followUpInDays === null || followUpInDays === undefined)">Follow-up (days) is required.</span>
+          </div>
+
+          <div class="field">
+            <span>Upload Image</span>
+            <label class="prescription-upload">
+              <input type="file" accept="image/*" (change)="onPrescriptionImageSelected($event)" />
+              <div class="drop-content">
+                <img *ngIf="prescriptionImageUrl" [src]="prescriptionImageUrl" alt="Rx" />
+                <div *ngIf="!prescriptionImageUrl">
+                  <strong>Drag & drop</strong> or click to upload
+                </div>
+                <small *ngIf="prescriptionUploading">Uploading...</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="medication-list">
+            <div class="medication-item" *ngFor="let med of medications; let i = index">
+              <div class="medication-grid">
+                <label class="field">
+                  <span>Name <em class="req">*</em></span>
+                  <input type="text" [(ngModel)]="med.name" [class.invalid]="prescriptionAttempted && !med.name" />
+                </label>
+                <label class="field">
+                  <span>Strength</span>
+                  <input type="text" [(ngModel)]="med.strength" />
+                </label>
+                <label class="field">
+                  <span>Dosage</span>
+                  <input type="text" [(ngModel)]="med.dosage" />
+                </label>
+                <label class="field">
+                  <span>Duration</span>
+                  <input type="text" [(ngModel)]="med.duration" />
+                </label>
+                <label class="field">
+                  <span>Instructions</span>
+                  <input type="text" [(ngModel)]="med.instructions" />
+                </label>
+              </div>
+              <button class="icon-btn remove-btn" type="button" (click)="removeMedication(i)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <button class="secondary-btn" type="button" (click)="addMedication()">Add Medication</button>
+            <span class="error-text" *ngIf="prescriptionAttempted && medications.length === 0">Add at least one medication.</span>
+          </div>
+
+          <div class="modal-actions">
+            <button class="secondary-btn" type="button" (click)="closeNotesModal()">Cancel</button>
+            <button class="primary-btn" type="button" (click)="createPrescription()" [disabled]="prescriptionSubmitting">
+              {{ prescriptionSubmitting ? 'Saving...' : 'Save Prescription' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

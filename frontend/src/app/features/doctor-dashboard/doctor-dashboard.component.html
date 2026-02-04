@@ -1,0 +1,43 @@
+<section class="layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="content">
+    <app-topbar></app-topbar>
+
+    <div class="welcome">
+      <h2>Welcome Dr. {{ userName }},</h2>
+      <p>Here’s your schedule snapshot.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">Today’s Appointments</div>
+        <div class="card-value">{{ todayCount }}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Upcoming Appointments</div>
+        <div class="card-value">{{ upcomingCount }}</div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="list-header">
+        <h3>Upcoming</h3>
+        <span *ngIf="loading">Loading...</span>
+      </div>
+
+      <div class="list-empty" *ngIf="!loading && upcoming.length === 0">
+        No upcoming appointments.
+      </div>
+
+      <div class="row" *ngFor="let appt of upcoming">
+        <div>
+          <strong>{{ appt.patient?.name || 'Patient' }}</strong>
+          <div class="muted">{{ appt.doctor?.name }}</div>
+        </div>
+        <div class="muted">{{ appt.scheduledTime | date:'MMM d, h:mm a' }}</div>
+      </div>
+    </div>
+  </main>
+</section>
+

@@ -1,0 +1,147 @@
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: #f9fafc;
+  border-right: 1px solid #edf0f7;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-shield {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px 12px 18px 18px;
+  background: #0b1c9e;
+  position: relative;
+}
+
+.logo-shield::before,
+.logo-shield::after {
+  content: '';
+  position: absolute;
+  background: #ffffff;
+}
+
+.logo-shield::before {
+  width: 20px;
+  height: 6px;
+  top: 15px;
+  left: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #ff3f6c inset;
+}
+
+.logo-shield::after {
+  width: 6px;
+  height: 20px;
+  left: 15px;
+  top: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #ff3f6c inset;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #121d8a;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 14px;
+  position: relative;
+}
+
+.nav-item.active {
+  background: #eef1ff;
+  color: #1d2fb8;
+}
+
+.nav-item.danger {
+  color: #e11d48;
+}
+
+.section-title {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.icon {
+  font-size: 18px;
+  color: inherit;
+}
+
+.hotline {
+  margin-top: auto;
+}
+
+.hotline-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  color: #1e293b;
+  font-size: 12px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.hotline-card span {
+  display: block;
+  font-weight: 600;
+}
+
+.hotline-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #1d2fb8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    width: 220px;
+  }
+}
